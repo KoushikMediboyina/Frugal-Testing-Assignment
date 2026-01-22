@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Frugal Testing Quiz</title>
+  <style>
+    body { margin:0; font-family: Inter, Arial, sans-serif; background:#0b0b0d; color:#eaeaea; display:flex; justify-content:center; align-items:center; height:100vh; }
+    .app { width:90%; max-width:900px; background:#111114; border-radius:14px; box-shadow:0 0 20px rgba(0,0,0,0.8); overflow:hidden; display:flex; flex-direction:column; }
+    header { background:#1a1a1f; border-bottom:1px solid #2a2a2f; padding:14px 20px; font-size:18px; font-weight:600; color:#f5f5f5; display:flex; justify-content:space-between; align-items:center; }
+    .profile { font-size:12px; color:#cfcfcf; text-align:right; }
+    .content { padding:20px; flex:1; }
+    .card { background:#16161b; border-radius:12px; padding:18px; margin-bottom:16px; border:1px solid #222228; }
+    button { background:#10a37f; border:none; color:white; padding:10px 18px; border-radius:8px; cursor:pointer; transition:0.2s; }
+    button:hover { background:#1bb894; }
+    select { background:#1f1f25; color:white; border:1px solid #2a2a2f; padding:6px; border-radius:6px; }
+    .option { background:#1c1c22; padding:12px; border-radius:8px; margin:10px 0; cursor:pointer; border:1px solid #2a2a30; transition:0.2s; }
+    .option:hover { border-color:#10a37f; }
+    .option.active { background:#10a37f; color:#ffffff; }
+    #timer { text-align:right; color:#9adfc9; font-weight:bold; }
+    .row { display:flex; justify-content:space-between; align-items:center; }
+    #result { display:none; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:12px; }
+    .stat { background:#1c1c22; padding:12px; border-radius:10px; text-align:center; }
+    .stat h3 { margin:4px 0; font-size:20px; color:#10a37f; }
+    .list { margin-top:12px; max-height:220px; overflow:auto; }
+    .item { padding:10px; border-bottom:1px solid #2a2a2f; font-size:14px; }
+    .correct { color:#6dffb5; }
+    .wrong { color:#ff8a8a; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; justify-content:center; align-items:center; }
+    .modal-box { background:#15151b; border-radius:12px; padding:22px; width:90%; max-width:360px; text-align:center; border:1px solid #2a2a2f; }
+    .modal-actions { display:flex; gap:10px; justify-content:center; margin-top:16px; }
+    .welcome { text-align:center; padding:30px 20px; }
+    .nav { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .nav-btn { background:#1c1c22; border:1px solid #2a2a30; color:#cfcfcf; padding:6px 10px; border-radius:6px; font-size:12px; }
+    .nav-btn.active { background:#10a37f; color:#fff; border-color:#10a37f; }
+  </style>
+</head>
+<body>
+<div class="app">
+<header>
+<div>Frugal Testing Quiz</div>
+<div class="profile">Mediboyina Sai Koushik<br>Roll No: AP22110010548</div>
+</header>
+<div class="content">
+<div id="welcome" class="card welcome">
+<h2>Welcome to Online Quiz for Frugal Testing</h2>
+<button id="goToStart">Start Test</button>
+</div>
+<div id="landing" class="card" style="display:none;">
+<button id="startBtn">Begin Quiz</button>
+</div>
+<div id="quiz" class="card" style="display:none;">
+<div class="nav" id="nav"></div>
+<div class="row">
+<h3 id="question"></h3>
+<div id="timer">10</div>
+</div>
+<div id="options"></div>
+<button id="nextBtn">Next</button>
+</div>
+<div id="result" class="card">
+<h2>Result Analysis</h2>
+<div class="stats">
+<div class="stat"><div>Total</div><h3 id="totalQ"></h3></div>
+<div class="stat"><div>Correct</div><h3 id="correctQ"></h3></div>
+<div class="stat"><div>Wrong</div><h3 id="wrongQ"></h3></div>
+<div class="stat"><div>Score %</div><h3 id="percent"></h3></div>
+</div>
+<div class="list" id="breakdown"></div>
+<button onclick="restartQuiz()">Restart Quiz</button>
+</div>
+</div>
+</div>
+<script>
+const questions=[{q:"What is the main purpose of software testing?",options:["To find defects","To increase coding speed","To avoid documentation","To deploy faster"],answer:0},{q:"Which testing ensures new code does not break existing features?",options:["Smoke Testing","Regression Testing","Unit Testing","UAT"],answer:1},{q:"Which tool is commonly used for web automation testing?",options:["Postman","JMeter","Selenium","Git"],answer:2},{q:"What does STLC stand for?",options:["Software Test Life Cycle","System Technical Logic Code","Standard Testing Level Control","Software Tool Launch Cycle"],answer:0},{q:"Which document defines test scope, approach, and schedule?",options:["Bug Report","Test Plan","RTM","Test Case"],answer:1}];
+let index=0,score=0,userAnswers=[],timer,timeLeft=10;
+const welcome=document.getElementById("welcome"),landing=document.getElementById("landing"),quiz=document.getElementById("quiz"),result=document.getElementById("result"),nav=document.getElementById("nav");
+document.getElementById("goToStart").onclick=()=>{welcome.style.display="none";landing.style.display="block";};
+startBtn.onclick=()=>{landing.style.display="none";quiz.style.display="block";buildNav();loadQuestion();};
+function buildNav(){nav.innerHTML="";questions.forEach((_,i)=>{const b=document.createElement("div");b.className="nav-btn";b.innerText=i+1;nav.appendChild(b);});updateNav();}
+function updateNav(){document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===index));}
+function loadQuestion(){clearInterval(timer);updateNav();timeLeft=10;timer=setInterval(()=>{timeLeft--;document.getElementById("timer").innerText=timeLeft+"s";if(timeLeft<=0)nextQuestion();},1000);const q=questions[index];question.innerText=q.q;options.innerHTML="";q.options.forEach((opt,i)=>{const d=document.createElement("div");d.className="option";d.innerText=opt;d.onclick=()=>{document.querySelectorAll('.option').forEach(o=>o.classList.remove('active'));d.classList.add('active');userAnswers[index]=i;};options.appendChild(d);});}
+nextBtn.onclick=()=>nextQuestion();
+function nextQuestion(){clearInterval(timer);if(userAnswers[index]===questions[index].answer)score++;index++;if(index<questions.length)loadQuestion();else showResult();}
+function restartQuiz(){index=0;score=0;userAnswers=[];result.style.display="none";quiz.style.display="block";buildNav();loadQuestion();}
+function showResult(){quiz.style.display="none";result.style.display="block";totalQ.innerText=questions.length;correctQ.innerText=score;wrongQ.innerText=questions.length-score;percent.innerText=Math.round((score/questions.length)*100)+"%";}
+</script>
+</body>
+</html>
